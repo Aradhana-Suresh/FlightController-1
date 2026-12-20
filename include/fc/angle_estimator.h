@@ -1,23 +1,23 @@
 #pragma once
 
-#include "fc/math.h"
+#include "fc/math.h"// calling vec3 and eulerangles
 
-namespace fc {
+namespace fc {// following names in fc namespace
 
 struct IMUSample {
-    Vec3 gyro{}; 
-    Vec3 accel{};  //(0, 0, -9.81)
+    Vec3 gyro{}; // angular veloricity about xyz in rad per second 
+    Vec3 accel{};  //(0, 0, -9.81) force along body in xyz in m/s^2
 };
 
-struct EstimatorParams {
+struct EstimatorParams {// angle estimator settings
     //How slowly the accelerometer corrects the gyro.
-    double filterTimeConst = 0.5;
-    double wakeUpTime = 1.0;
-    double accel_tolerance = 0.5;
+    double filterTimeConst = 0.5;// filter time constant in seconds 
+    double wakeUpTime = 1.0;// seconds of calibration time required at startup
+    double accel_tolerance = 0.5;// allowing fractiona deviation from 1 g during tilt correction
 };
 
 
-class AngleEstimator {
+class AngleEstimator {//object definition
 public:
     explicit AngleEstimator(EstimatorParams params = {});
 
