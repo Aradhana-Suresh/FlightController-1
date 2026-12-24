@@ -1,3 +1,7 @@
+/* The angle estimator uses the drone's gyroscope and accelerometer to estimate its roll, pitch and yaw. During the first 
+second after startup, it assumes the drone is still. It averages the gyro readings to learn each axis's offset and uses the accelerometer to estimate the starting rol and pitch. After calibration, it subtracts those offsets from each new gyro reading and uses the elapsed time to calculate how much the drone has turned. 
+    When the accelerometer reading is close enough to 1g, the code uses it to gradually correct roll and pitch. Yaw is tracked from the gyro alone because gravity gives no information 
+about heading. The flight controller then uses the estimated angles and rotation rates to decide how to move the drone toward the pilot's command. (explain 1g usage) */ 
 #pragma once
 
 #include "fc/math.h"
@@ -13,7 +17,7 @@ struct EstimatorParams {
     //How slowly the accelerometer corrects the gyro.
     double filterTimeConst = 0.5;// controls how gradually, the accelerator corrects the tilt estimate. 
     double wakeUpTime = 1.0;// The estimator spends its first second calibrating
-    double accel_tolerance = 0.5;// allows tilt correction when accelertion magnitude wihtin 50% of 1g.  
+    double accel_tolerance = 0.5;// allows tilt correction when acceleration magnitude wihtin 50% of 1g.  
 };
 
 // angle estimator answers one question: how is the drone tilted right now
