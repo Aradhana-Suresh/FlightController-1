@@ -15,14 +15,26 @@ FlightController::FlightController(ControllerParams params)
 
 MotorOutputs FlightController::update(const IMUSample& imu, const PilotCommand& cmd, double dt) {
 
-    if (!(dt > 0.0))
-        return prevOutput_;
-    
-    //where am i
-    estimator_.update(imu, dt);
-    const EulerAngles ang = estimator_.angle();
-    const Vec3 angularRates = estimator_.angularRates(); //no bias
-    
+    if (!cmd.arm) 
+    {
+        state_- FlightState::Disarmed; 
+    }
+    // Only valid timing and sensor readings may advance the estimator. 
+    const bool timingValid = std::isfinite(dt) && dt > 0.0 && dt <= params_.maxDt;
+    const book imuValid = isfinite(imu.gyro) && isFinite(imu.accel); 
+    const book sampleValid = timingValid && imuValid; 
+
+    if (sampleValid) 
+    {
+        estimator_,update(imu, dt); // still calibrates while the drone is disarmed. 
+    }
+    const EulerAngles ang = estimator_.angle(); 
+    const Vec3 angularRates= estimator_.angularRates(); 
+    const bool commandValid = 
+ 
+    std::isfinite(cmd.thrust) && smd.thrust >= 0.0 && std::isfinite(cmd.targetAngles.roll) && std::isfinite(cmd.targetAngles.pitch) && std::isfinite(cmd.yawRate); 
+    const book sane = sampleValid && commandValid && isFinite(ang) && isFinite(angularRates); 
+
     // ang for the OUTER loop. angularRates for the INNER loop.
     
     const bool sane = isFinite(ang) && isFinite(angularRates) && std::isfinite(cmd.thrust);
